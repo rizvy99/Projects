@@ -1,0 +1,20 @@
+@model AdminInventoryViewModel
+@{
+    ViewData["Title"] = "Inventory";
+    var products = Model.Products.ToDictionary(p => p.Id);
+}
+<div class="page-heading"><div><span class="eyebrow">Stock control</span><h1>Products &amp; inventory</h1><p>Adjustments are recorded in the inventory history.</p></div></div>
+<div class="data-table-wrap table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Product</th><th>SKU</th><th>Available</th><th>Threshold</th><th>Adjustment</th></tr></thead><tbody>
+@foreach (var stock in Model.Inventory)
+{
+    var product = products.GetValueOrDefault(stock.ProductId);
+    <tr><td class="fw-semibold">@(product?.Name ?? $"Product {stock.ProductId}")</td><td class="mono-cell">@product?.Sku</td><td><span class="status-badge @(stock.AvailableQuantity <= stock.ReorderThreshold ? "status-pending" : "status-delivered")">@stock.AvailableQuantity</span></td><td>@stock.ReorderThreshold</td><td><form asp-action="AdjustStock" method="post" class="d-flex flex-wrap gap-1"><input type="hidden" name="productId" value="@stock.ProductId" /><label class="visually-hidden" for="change-@stock.ProductId">Quantity change</label><input id="change-@stock.ProductId" name="quantityChange" type="number" class="form-control form-control-sm" value="1" style="width:90px" required /><label class="visually-hidden" for="reason-@stock.ProductId">Reason</label><input id="reason-@stock.ProductId" name="reason" class="form-control form-control-sm" placeholder="Reason" maxlength="300" required /><button type="submit" class="btn btn-primary btn-sm">Adjust</button></form></td></tr>
+}
+</tbody></table></div>
+<section class="data-table-wrap mt-3"><div class="p-3 border-bottom"><h2 class="section-title mb-0">Recent stock history</h2></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Date</th><th>Product</th><th>Change</th><th>Reason</th><th>Order</th></tr></thead><tbody>
+@foreach (var entry in Model.Transactions)
+{
+    var product = products.GetValueOrDefault(entry.ProductId);
+    <tr><td>@entry.CreatedUtc.ToLocalTime().ToString("MMM d, yyyy, h:mm tt")</td><td>@(product?.Name ?? $"Product {entry.ProductId}")</td><td class="@(entry.QuantityChange > 0 ? "text-success" : "text-danger")">@(entry.QuantityChange > 0 ? "+" : "")@entry.QuantityChange</td><td>@entry.Reason</td><td>@(entry.OrderId.HasValue ? $"ORD-{entry.OrderId.Value:D5}" : "—")</td></tr>
+}
+</tbody></table></div></section>

@@ -1,0 +1,18 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+<section class="account-shell">
+    <span class="eyebrow">Your account</span>
+    <h1 class="mt-2">Sign in to ShopSphere</h1>
+    <p class="text-muted">View your orders or continue building your workspace.</p>
+    <form asp-action="Login" method="post" class="mt-4">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" /><span asp-validation-for="Email" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="current-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
+        <button type="submit" class="btn btn-primary w-100">Sign in</button>
+    </form>
+    <p class="small text-center mt-3 mb-0">New to ShopSphere? <a asp-action="Register">Create an account</a></p>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

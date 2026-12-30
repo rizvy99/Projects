@@ -1,0 +1,12 @@
+@model AdminProductsViewModel
+@{
+    ViewData["Title"] = "Products";
+    var categoryNames = Model.Categories.ToDictionary(c => c.Id, c => c.Name);
+}
+<div class="page-heading"><div><span class="eyebrow">Catalog management</span><h1>Products</h1></div><a class="btn btn-primary" asp-action="CreateProduct">Add product</a></div>
+<div class="data-table-wrap table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+@foreach (var product in Model.Products)
+{
+    <tr><td class="fw-semibold">@product.Name</td><td class="mono-cell">@product.Sku</td><td>@categoryNames.GetValueOrDefault(product.CategoryId, "—")</td><td>@CurrencyFormatter.FormatTaka(product.Price)</td><td><span class="status-badge">@(product.IsActive ? "Active" : "Inactive")</span></td><td class="text-nowrap"><a class="btn btn-outline-primary btn-sm" asp-action="EditProduct" asp-route-id="@product.Id">Edit</a> @if (product.IsActive) { <form asp-action="DeactivateProduct" method="post" class="d-inline"><input type="hidden" name="id" value="@product.Id" /><button class="btn btn-outline-danger btn-sm" type="submit" onclick="return confirm('Deactivate this product?')">Deactivate</button></form> }</td></tr>
+}
+</tbody></table></div>

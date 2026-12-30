@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ShopSphere Operations</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="store-header border-bottom"><nav class="navbar container py-3"><a class="navbar-brand shop-brand" asp-controller="Home" asp-action="Index">ShopSphere <span class="text-muted fs-6">/ Operations</span></a><div class="d-flex align-items-center gap-3"><span class="small text-muted">@User.Identity?.Name</span><form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-outline-secondary btn-sm" type="submit">Sign out</button></form></div></nav></header>
+    <main class="container page-shell py-4">
+        @if (TempData["Notice"] is string notice) { <div class="alert alert-success" role="status">@notice</div> }
+        @if (TempData["Error"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+        <div class="admin-shell">
+            <aside class="admin-sidebar"><h2>Operations</h2><nav aria-label="Operations navigation">
+                <a asp-controller="Admin" asp-action="Index">Dashboard</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Products">Products</a>
+                    <a asp-controller="Admin" asp-action="Categories">Categories</a>
+                    <a asp-controller="Admin" asp-action="Inventory">Inventory</a>
+                    <a asp-controller="Admin" asp-action="Orders">Orders</a>
+                    <a asp-controller="Admin" asp-action="Deliveries">Deliveries</a>
+                    <a asp-controller="Admin" asp-action="Sales">Sales &amp; payments</a>
+                    <a asp-controller="Admin" asp-action="Users">Users &amp; staff</a>
+                }
+                else if (User.IsInRole("Staff"))
+                {
+                    <a asp-controller="Staff" asp-action="Index">Order queue</a>
+                }
+                <a asp-controller="Home" asp-action="Index">View storefront</a>
+            </nav></aside>
+            <section class="admin-content">@RenderBody()</section>
+        </div>
+    </main>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

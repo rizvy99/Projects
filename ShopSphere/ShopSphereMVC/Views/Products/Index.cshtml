@@ -1,0 +1,38 @@
+@model ProductPageViewModel
+@{
+    ViewData["Title"] = "Product catalog";
+}
+<div class="page-heading mt-4 mt-lg-5">
+    <div><span class="eyebrow">Workspace collection</span><h1>Product catalog</h1><p>Browse the tools that make a desk work better.</p></div>
+</div>
+<form method="get" class="catalog-toolbar" aria-label="Filter products">
+    <div class="flex-grow-1">
+        <label for="search" class="form-label">Search products</label>
+        <input id="search" name="search" class="form-control" value="@Model.Search" placeholder="Search by name or SKU" />
+    </div>
+    <div class="category-filter">
+        <label for="categoryId" class="form-label">Category</label>
+        <select id="categoryId" name="categoryId" class="form-select">
+            <option value="">All categories</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+            }
+        </select>
+    </div>
+    <button class="btn btn-primary align-self-end" type="submit">Apply filters</button>
+</form>
+@if (Model.Products.Count == 0)
+{
+    <div class="empty-state mt-4"><h2>No products match those filters</h2><p>Try another search or clear the category selection.</p><a class="btn btn-outline-primary" asp-action="Index">Clear filters</a></div>
+}
+else
+{
+    <div class="catalog-count">Showing @Model.Products.Count of @Model.TotalItems products</div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+        @foreach (var product in Model.Products)
+        {
+            <div class="col">@await Html.PartialAsync("_ProductCard", product)</div>
+        }
+    </div>
+}

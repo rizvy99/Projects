@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ShopSphere</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ShopSphereMVC.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="store-header border-bottom">
+        <nav class="navbar navbar-expand-lg container py-3" aria-label="Main navigation">
+            <a class="navbar-brand shop-brand" asp-controller="Home" asp-action="Index">ShopSphere</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Open navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto ms-lg-5 gap-lg-3">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">Catalog</a></li>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Portal</a></li>
+                    }
+                    else if (User.IsInRole("Staff"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Staff" asp-action="Index">Staff Desk</a></li>
+                    }
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a class="btn btn-outline-secondary btn-sm px-3" asp-controller="Cart" asp-action="Index">Cart <span class="cart-count">@((Context.Session.GetInt32("CartCount") ?? 0))</span></a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="btn btn-link text-decoration-none" asp-controller="Account" asp-action="Profile">@User.Identity.Name</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button class="btn btn-primary btn-sm px-3" type="submit">Sign out</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-link text-decoration-none" asp-controller="Account" asp-action="Login">Sign in</a>
+                        <a class="btn btn-primary btn-sm px-3" asp-controller="Account" asp-action="Register">Create account</a>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main class="container page-shell">
+        @if (TempData["Notice"] is string notice)
+        {
+            <div class="alert alert-success mt-3" role="status">@notice</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger mt-3" role="alert">@error</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="store-footer mt-5 py-4 border-top">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <span class="fw-semibold">ShopSphere</span>
+            <span class="text-muted small">Workspace hardware, ready when you are.</span>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

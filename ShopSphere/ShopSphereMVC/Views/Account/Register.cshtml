@@ -1,0 +1,19 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create account";
+}
+<section class="account-shell">
+    <span class="eyebrow">Get started</span>
+    <h1 class="mt-2">Create your account</h1>
+    <p class="text-muted">Save your cart and keep track of every order.</p>
+    <form asp-action="Register" method="post" class="mt-4">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <div class="mb-3"><label asp-for="DisplayName" class="form-label"></label><input asp-for="DisplayName" class="form-control" autocomplete="name" /><span asp-validation-for="DisplayName" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" /><span asp-validation-for="Email" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password" class="text-danger"></span><div class="form-text">Use at least 8 characters with upper and lowercase letters, a number, and a symbol.</div></div>
+        <div class="mb-3"><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+        <button type="submit" class="btn btn-primary w-100">Create account</button>
+    </form>
+    <p class="small text-center mt-3 mb-0">Already registered? <a asp-action="Login">Sign in</a></p>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

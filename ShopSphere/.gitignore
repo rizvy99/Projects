@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/*.suo
+.dotnet-cli-home/
+**/App_Data/DataProtectionKeys/
+**/appsettings.*.local.json
+**/appsettings.Development.json
+*.db
+*.mdf
+*.ldf

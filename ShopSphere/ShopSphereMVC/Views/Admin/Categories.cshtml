@@ -1,0 +1,19 @@
+@model IReadOnlyList<ApiCategory>
+@{
+    ViewData["Title"] = "Categories";
+}
+<div class="page-heading"><div><span class="eyebrow">Catalog management</span><h1>Categories</h1></div></div>
+<section class="order-summary-card mb-3">
+    <h2 class="section-title">Add a category</h2>
+    <form asp-action="SaveCategory" method="post" class="row g-2 align-items-end">
+        <div class="col-md-4"><label for="newName" class="form-label">Name</label><input id="newName" name="Name" class="form-control" required minlength="2" maxlength="100" /></div>
+        <div class="col-md-6"><label for="newDescription" class="form-label">Description</label><input id="newDescription" name="Description" class="form-control" maxlength="500" /></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Add category</button></div>
+    </form>
+</section>
+<div class="data-table-wrap table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Name</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+@foreach (var category in Model)
+{
+    <tr><td colspan="4"><form asp-action="SaveCategory" method="post" class="row g-2 align-items-center"><input type="hidden" name="Id" value="@category.Id" /><div class="col-md-3"><label class="visually-hidden" for="name-@category.Id">Category name</label><input id="name-@category.Id" name="Name" value="@category.Name" class="form-control" required minlength="2" maxlength="100" /></div><div class="col-md-5"><label class="visually-hidden" for="description-@category.Id">Description</label><input id="description-@category.Id" name="Description" value="@category.Description" class="form-control" maxlength="500" /></div><div class="col-md-2"><span class="status-badge">@(category.IsActive ? "Active" : "Inactive")</span></div><div class="col-md-2 d-flex gap-1"><button class="btn btn-outline-primary btn-sm" type="submit">Save</button>@if (category.IsActive) { <button class="btn btn-outline-danger btn-sm" type="submit" formaction="@Url.Action("DeactivateCategory", new { id = category.Id })" onclick="return confirm('Deactivate this category?')">Deactivate</button> }</div></form></td></tr>
+}
+</tbody></table></div>

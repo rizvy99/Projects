@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "My profile";
+}
+<div class="page-heading mt-4 mt-lg-5"><div><span class="eyebrow">Account</span><h1>My profile</h1></div></div>
+<section class="order-summary-card" style="max-width:640px">
+    <div class="summary-row"><span>Name</span><strong>@User.FindFirst("display_name")?.Value</strong></div>
+    <div class="summary-row"><span>Email</span><strong>@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</strong></div>
+    <div class="summary-row"><span>Role</span><strong>@string.Join(", ", User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value))</strong></div>
+    @if (User.IsInRole("Customer")) { <a class="btn btn-outline-primary mt-3" asp-controller="Orders" asp-action="Index">View my orders</a> }
+</section>

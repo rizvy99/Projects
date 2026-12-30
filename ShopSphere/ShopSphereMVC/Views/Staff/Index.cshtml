@@ -1,0 +1,29 @@
+@model StaffDashboardViewModel
+@{
+    ViewData["Title"] = "Staff desk";
+    var scheduled = Model.Deliveries.Select(d => d.OrderId).ToHashSet();
+    var orderStatuses = new[] { "Pending", "Confirmed", "Processing", "ReadyForPickup", "OutForDelivery", "Delivered", "Cancelled" };
+    var deliveryStatuses = new[] { "Scheduled", "PickedUp", "InTransit", "Delivered", "Cancelled" };
+}
+<div class="staff-banner"><span class="eyebrow text-white-50">Staff desk</span><h1 class="mb-1">Order queue</h1><p class="mb-0">Process active orders, set pickup times, and keep an eye on stock.</p></div>
+<section class="data-table-wrap mb-3"><div class="p-3 border-bottom"><h2 class="section-title mb-0">Orders needing attention</h2></div>
+    @if (!Model.Orders.Any(o => o.Status is not ("Delivered" or "Cancelled"))) { <p class="p-3 text-muted mb-0">There are no active orders.</p> }
+    else { <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Order</th><th>Placed</th><th>Lines</th><th>Status</th><th>Update order</th><th>Delivery</th></tr></thead><tbody>
+    @foreach (var order in Model.Orders.Where(o => o.Status is not ("Delivered" or "Cancelled")))
+    {
+        var delivery = Model.Deliveries.FirstOrDefault(d => d.OrderId == order.Id);
+        <tr><td class="mono-cell">ORD-@order.Id.ToString("D5")<small class="d-block">@CurrencyFormatter.FormatTaka(order.Total)</small></td><td>@order.CreatedUtc.ToLocalTime().ToString("MMM d, yyyy")</td><td>@string.Join(", ", order.Items.Select(i => $"{i.Quantity} × {i.ProductName}"))</td><td><span class="status-badge status-@order.Status.ToLowerInvariant()">@order.Status</span></td><td><form asp-action="UpdateOrderStatus" method="post" class="d-flex gap-1"><input type="hidden" name="id" value="@order.Id" /><label for="orderStatus-@order.Id" class="visually-hidden">Order status</label><select id="orderStatus-@order.Id" name="status" class="form-select form-select-sm">@foreach (var status in orderStatuses) { <option value="@status" selected="@(order.Status == status ? "selected" : null)">@status</option> }</select><button class="btn btn-outline-primary btn-sm" type="submit">Save</button></form></td><td>
+            @if (delivery is null)
+            {
+                <form asp-action="ScheduleDelivery" method="post" class="d-grid gap-1"><input type="hidden" name="orderId" value="@order.Id" /><label for="pickup-@order.Id" class="visually-hidden">Pickup date and time</label><input id="pickup-@order.Id" type="datetime-local" name="pickupUtc" class="form-control form-control-sm" required /><label for="expected-@order.Id" class="visually-hidden">Expected delivery date and time</label><input id="expected-@order.Id" type="datetime-local" name="expectedDeliveryUtc" class="form-control form-control-sm" /><button class="btn btn-outline-primary btn-sm" type="submit">Schedule pickup</button></form>
+            }
+            else
+            {
+                <div class="small mb-1">@delivery.Status · @(delivery.PickupUtc?.ToLocalTime().ToString("MMM d, h:mm tt") ?? "No pickup")</div>
+                <form asp-action="UpdateDelivery" method="post" class="d-flex flex-wrap gap-1"><input type="hidden" name="id" value="@delivery.Id" /><label for="deliveryStatus-@delivery.Id" class="visually-hidden">Delivery status</label><select id="deliveryStatus-@delivery.Id" name="status" class="form-select form-select-sm">@foreach (var status in deliveryStatuses) { <option value="@status" selected="@(delivery.Status == status ? "selected" : null)">@status</option> }</select><label for="delivered-@delivery.Id" class="visually-hidden">Actual delivered date and time</label><input id="delivered-@delivery.Id" type="datetime-local" name="deliveredUtc" class="form-control form-control-sm" /><button class="btn btn-outline-primary btn-sm" type="submit">Save delivery</button></form>
+            }
+        </td></tr>
+    }
+    </tbody></table></div> }
+</section>
+<section class="data-table-wrap"><div class="p-3 border-bottom"><h2 class="section-title mb-0">Stock availability</h2></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Product</th><th>SKU</th><th>Available</th><th>Reorder threshold</th></tr></thead><tbody>@foreach (var stock in Model.Inventory) { var product = Model.Products.GetValueOrDefault(stock.ProductId); <tr><td>@(product?.Name ?? $"Product {stock.ProductId}")</td><td class="mono-cell">@product?.Sku</td><td>@stock.AvailableQuantity</td><td>@stock.ReorderThreshold</td></tr> }</tbody></table></div></section>

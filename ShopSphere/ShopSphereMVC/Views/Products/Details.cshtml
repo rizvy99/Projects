@@ -1,0 +1,25 @@
+@model ApiProduct
+@{
+    ViewData["Title"] = Model.Name;
+}
+<nav class="breadcrumb-wrap mt-4" aria-label="Breadcrumb"><a asp-action="Index">Catalog</a><span aria-hidden="true">/</span><span>@ViewBag.CategoryName</span></nav>
+<section class="product-detail-grid mt-3 mb-5">
+    <div class="detail-image-frame">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl)) { <img src="@Model.ImageUrl" alt="@Model.Name" /> }
+        else { <div class="product-image-placeholder" aria-hidden="true">ShopSphere</div> }
+    </div>
+    <div class="detail-copy">
+        <span class="eyebrow">@ViewBag.CategoryName</span>
+        <p class="sku-label mt-3">@Model.Sku</p>
+        <h1>@Model.Name</h1>
+        <p class="detail-description">@Model.Description</p>
+        <p class="detail-price">@CurrencyFormatter.FormatTaka(Model.Price)</p>
+        <div class="availability-note"><span class="status-dot"></span>Stock is checked again when your order is placed.</div>
+        <form asp-controller="Cart" asp-action="Add" method="post" class="detail-add-form mt-4">
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <label for="quantity" class="form-label">Quantity</label>
+            <input id="quantity" name="quantity" class="form-control" type="number" min="1" max="99" value="1" />
+            <button class="btn btn-primary btn-lg" type="submit">Add to cart</button>
+        </form>
+    </div>
+</section>

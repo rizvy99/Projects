@@ -1,0 +1,25 @@
+@model ApiProduct
+<article class="product-card">
+    <a class="product-image-frame" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" aria-label="View @Model.Name">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+        }
+        else
+        {
+            <div class="product-image-placeholder " aria-hidden="true">SS</div>
+        }
+    </a>
+    <div class="p-3 d-flex flex-column">
+        <p class="sku-label mb-2">@Model.Sku</p>
+        <a class="product-title" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        <div class="mt-auto pt-3 d-flex align-items-center justify-content-between gap-2">
+            <span class="product-price">@CurrencyFormatter.FormatTaka(Model.Price)</span>
+            <form asp-controller="Cart" asp-action="Add" method="post">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="quantity" value="1" />
+                <button class="btn btn-primary btn-sm" type="submit">Add to cart</button>
+            </form>
+        </div>
+    </div>
+</article>

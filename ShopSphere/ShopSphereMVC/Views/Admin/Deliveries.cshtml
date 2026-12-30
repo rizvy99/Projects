@@ -1,0 +1,23 @@
+@model AdminDeliveriesViewModel
+@{
+    ViewData["Title"] = "Deliveries";
+    var scheduledOrders = Model.Deliveries.Select(d => d.OrderId).ToHashSet();
+    var deliveryStatuses = new[] { "Scheduled", "PickedUp", "InTransit", "Delivered", "Cancelled" };
+}
+<div class="page-heading"><div><span class="eyebrow">Fulfillment</span><h1>Order status &amp; delivery scheduling</h1><p>Set full pickup and delivery timestamps. The API validates their order.</p></div></div>
+<section class="order-summary-card mb-3">
+    <h2 class="section-title">Schedule delivery</h2>
+    <form asp-action="ScheduleDelivery" method="post" class="row g-2 align-items-end">
+        <div class="col-lg-3"><label for="orderId" class="form-label">Order</label><select id="orderId" name="orderId" class="form-select" required><option value="">Choose an order</option>@foreach (var order in Model.Orders.Where(o => !scheduledOrders.Contains(o.Id) && o.Status is not ("Cancelled" or "Delivered"))) { <option value="@order.Id">ORD-@order.Id.ToString("D5") · @CurrencyFormatter.FormatTaka(order.Total)</option> }</select></div>
+        <div class="col-lg-3"><label for="pickupUtc" class="form-label">Pickup time</label><input id="pickupUtc" name="pickupUtc" type="datetime-local" class="form-control" required /></div>
+        <div class="col-lg-3"><label for="expectedDeliveryUtc" class="form-label">Expected delivery time</label><input id="expectedDeliveryUtc" name="expectedDeliveryUtc" type="datetime-local" class="form-control" /></div>
+        <div class="col-lg-2"><label for="scheduleNotes" class="form-label">Notes</label><input id="scheduleNotes" name="notes" class="form-control" maxlength="500" /></div>
+        <div class="col-lg-1"><button type="submit" class="btn btn-primary w-100">Schedule</button></div>
+    </form>
+</section>
+<div class="data-table-wrap table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Order</th><th>Customer</th><th>Pickup</th><th>Expected</th><th>Status</th><th>Update</th></tr></thead><tbody>
+@foreach (var delivery in Model.Deliveries)
+{
+    <tr><td class="mono-cell">ORD-@delivery.OrderId.ToString("D5")</td><td class="mono-cell">@delivery.CustomerId</td><td>@(delivery.PickupUtc?.ToLocalTime().ToString("MMM d, yyyy, h:mm tt") ?? "—")</td><td>@(delivery.ExpectedDeliveryUtc?.ToLocalTime().ToString("MMM d, yyyy, h:mm tt") ?? "—")</td><td><span class="status-badge status-@delivery.Status.ToLowerInvariant()">@delivery.Status</span>@if (delivery.DeliveredUtc.HasValue) { <small class="d-block mt-1">Delivered @delivery.DeliveredUtc.Value.ToLocalTime().ToString("MMM d, h:mm tt")</small> }</td><td><form asp-action="UpdateDelivery" method="post" class="d-flex flex-wrap gap-1"><input type="hidden" name="id" value="@delivery.Id" /><label class="visually-hidden" for="deliveryStatus-@delivery.Id">Delivery status</label><select id="deliveryStatus-@delivery.Id" name="status" class="form-select form-select-sm">@foreach (var status in deliveryStatuses) { <option value="@status" selected="@(delivery.Status == status ? "selected" : null)">@status</option> }</select><label class="visually-hidden" for="deliveredUtc-@delivery.Id">Actual delivered time</label><input id="deliveredUtc-@delivery.Id" name="deliveredUtc" type="datetime-local" class="form-control form-control-sm" title="Required when status is Delivered" /><button class="btn btn-outline-primary btn-sm" type="submit">Save</button></form></td></tr>
+}
+</tbody></table></div>

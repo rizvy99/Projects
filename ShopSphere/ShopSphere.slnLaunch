@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "ShopSphere",
+    "Projects": [
+      {
+        "Path": "ShopSphereAPI\\ShopSphereAPI.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "ShopSphereMVC\\ShopSphereMVC.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      }
+    ]
+  }
+]

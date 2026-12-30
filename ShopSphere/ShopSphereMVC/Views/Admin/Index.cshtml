@@ -1,0 +1,22 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Operations overview";
+}
+<div class="page-heading"><div><span class="eyebrow">ShopSphere operations</span><h1>Operations overview</h1><p>Orders, sales, customer activity, and stock in one place.</p></div></div>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+    <div class="col"><div class="metric-card"><span>Order count</span><strong>@Model.Summary.OrderCount</strong></div></div>
+    <div class="col"><div class="metric-card"><span>Sales total</span><strong>@CurrencyFormatter.FormatTaka(Model.Summary.SalesTotal)</strong></div></div>
+    <div class="col"><div class="metric-card"><span>Customer count</span><strong>@Model.Summary.CustomerCount</strong></div></div>
+    <div class="col"><div class="metric-card"><span>Low-stock products</span><strong>@Model.Summary.LowStockProductCount</strong></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-12 col-xl-7"><section class="data-table-wrap"><div class="p-3 border-bottom"><h2 class="section-title mb-0">Recent orders queue</h2></div>
+        @if (Model.RecentOrders.Count == 0) { <p class="p-3 text-muted mb-0">No orders yet.</p> }
+        else { <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>@foreach (var order in Model.RecentOrders) { <tr><td class="mono-cell">ORD-@order.Id.ToString("D5")</td><td>@order.CreatedUtc.ToLocalTime().ToString("MMM d, yyyy")</td><td>@CurrencyFormatter.FormatTaka(order.Total)</td><td><span class="status-badge status-@order.Status.ToLowerInvariant()">@order.Status</span></td></tr> }</tbody></table></div> }
+    </section></div>
+    <div class="col-12 col-xl-5"><section class="data-table-wrap"><div class="p-3 border-bottom"><h2 class="section-title mb-0">Low-stock alerts</h2></div>
+        @if (Model.LowStock.Count == 0) { <p class="p-3 text-muted mb-0">No products are below their reorder threshold.</p> }
+        else { @foreach (var item in Model.LowStock) { <div class="summary-product px-3"><span><strong>@item.ProductName</strong><br /><small class="sku-label">@item.Sku · Threshold @item.Inventory.ReorderThreshold</small></span><strong>@item.Inventory.AvailableQuantity left</strong></div> } }
+        <div class="p-3"><a asp-action="Inventory">Open inventory →</a></div>
+    </section></div>
+</div>

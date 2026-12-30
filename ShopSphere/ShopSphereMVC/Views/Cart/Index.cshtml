@@ -1,0 +1,49 @@
+@model CartPageViewModel
+@{
+    ViewData["Title"] = "Shopping cart";
+}
+<div class="page-heading mt-4 mt-lg-5"><div><span class="eyebrow">Your workspace picks</span><h1>Shopping cart</h1></div></div>
+@if (Model.IsGuestCart)
+{
+    <div class="alert alert-info" role="status">Your guest cart is saved in this browser session. Sign in to sync it to your account.</div>
+}
+@if (Model.Items.Count == 0)
+{
+    <div class="empty-state"><h2>Your cart is empty</h2><p>Find a keyboard, display, or accessory for your setup.</p><a class="btn btn-primary" asp-controller="Products" asp-action="Index">Browse the catalog</a></div>
+}
+else
+{
+    <div class="cart-layout">
+        <section class="cart-items" aria-label="Cart items">
+            @foreach (var item in Model.Items)
+            {
+                <article class="cart-line">
+                    <a class="cart-line-image" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
+                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl)) { <img src="@item.ImageUrl" alt="@item.Name" /> }
+                        else { <span aria-hidden="true">SS</span> }
+                    </a>
+                    <div class="cart-line-copy"><p class="sku-label">@item.Sku</p><a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Name</a><span>@CurrencyFormatter.FormatTaka(item.UnitPrice) each</span></div>
+                    <form asp-action="Update" method="post" class="quantity-form">
+                        <input type="hidden" name="productId" value="@item.ProductId" />
+                        <label class="visually-hidden" for="quantity-@item.ProductId">Quantity for @item.Name</label>
+                        <input id="quantity-@item.ProductId" type="number" name="quantity" value="@item.Quantity" min="1" max="99" class="form-control" />
+                        <button type="submit" class="btn btn-link btn-sm">Update</button>
+                    </form>
+                    <strong class="cart-line-total">@CurrencyFormatter.FormatTaka(item.LineTotal)</strong>
+                    <form asp-action="Remove" method="post">
+                        <input type="hidden" name="productId" value="@item.ProductId" />
+                        <button type="submit" class="btn btn-link text-danger" aria-label="Remove @item.Name">Remove</button>
+                    </form>
+                </article>
+            }
+        </section>
+        <aside class="order-summary-card">
+            <h2>Order summary</h2>
+            <div class="summary-row"><span>Subtotal</span><strong>@CurrencyFormatter.FormatTaka(Model.Subtotal)</strong></div>
+            <div class="summary-row"><span>Delivery</span><span>Calculated at checkout</span></div>
+            <div class="summary-total"><span>Estimated total</span><strong>@CurrencyFormatter.FormatTaka(Model.Subtotal)</strong></div>
+            <a class="btn btn-primary btn-lg w-100 mt-3" asp-controller="Checkout" asp-action="Index">Proceed to checkout</a>
+            <p class="small text-muted mt-3 mb-0">Prices and stock are confirmed by the API when you place your order.</p>
+        </aside>
+    </div>
+}

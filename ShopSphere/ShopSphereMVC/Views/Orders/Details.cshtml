@@ -1,0 +1,37 @@
+@model ApiOrder
+@{
+    ViewData["Title"] = $"Order {Model.Id}";
+    var payment = ViewBag.Payment as ApiPayment;
+    var delivery = ViewBag.Delivery as ApiDelivery;
+}
+<div class="page-heading mt-4 mt-lg-5"><div><span class="eyebrow">Order ORD-@Model.Id.ToString("D5")</span><h1>Order details</h1><p>Placed @Model.CreatedUtc.ToLocalTime().ToString("MMM d, yyyy, h:mm tt")</p></div><span class="status-badge status-@Model.Status.ToLowerInvariant()">@Model.Status</span></div>
+<div class="order-detail-grid">
+    <section class="data-table-wrap p-3 p-lg-4">
+        <h2 class="section-title">Items</h2>
+        @foreach (var item in Model.Items)
+        {
+            <div class="summary-product"><span>@item.Quantity × @item.ProductName<br /><small class="text-muted">@CurrencyFormatter.FormatTaka(item.UnitPrice) each</small></span><strong>@CurrencyFormatter.FormatTaka(item.LineTotal)</strong></div>
+        }
+        <hr /><div class="summary-row"><span>Subtotal</span><strong>@CurrencyFormatter.FormatTaka(Model.Subtotal)</strong></div><div class="summary-row"><span>Delivery fee</span><strong>@CurrencyFormatter.FormatTaka(Model.DeliveryFee)</strong></div><div class="summary-total"><span>Total</span><strong>@CurrencyFormatter.FormatTaka(Model.Total)</strong></div>
+    </section>
+    <aside class="order-summary-card">
+        <h2>Delivery &amp; payment</h2>
+        <p class="mb-1 fw-semibold">Delivery address</p><p class="text-muted">@Model.ShippingAddress</p>
+        <div class="summary-row"><span>Order status</span><span>@Model.Status</span></div>
+        <div class="summary-row"><span>Payment status</span><span>@(payment?.Status ?? "Not started")</span></div>
+        <div class="summary-row"><span>Delivery</span><span>@(delivery?.Status ?? "Not scheduled")</span></div>
+        @if (delivery?.ExpectedDeliveryUtc is DateTime expected)
+        {
+            <div class="summary-row"><span>Expected delivery</span><span>@expected.ToLocalTime().ToString("MMM d, yyyy, h:mm tt")</span></div>
+        }
+        @if (delivery?.DeliveredUtc is DateTime delivered)
+        {
+            <div class="summary-row"><span>Delivered</span><span>@delivered.ToLocalTime().ToString("MMM d, yyyy, h:mm tt")</span></div>
+        }
+        @if (payment is null || payment.Status == "Failed")
+        {
+            <form asp-action="RetryPayment" method="post" class="mt-3"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="simulateSuccess" value="true" /><button type="submit" class="btn btn-primary w-100">Retry demo payment</button></form>
+        }
+        <a class="btn btn-outline-primary w-100 mt-3" asp-action="Index">Back to my orders</a>
+    </aside>
+</div>

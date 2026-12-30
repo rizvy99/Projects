@@ -1,0 +1,75 @@
+@model HomePageViewModel
+@{
+    ViewData["Title"] = "Storefront";
+}
+
+@if (ViewBag.ApiMessage is string apiMessage)
+{
+    <div class="alert alert-warning mt-4" role="alert">@apiMessage</div>
+}
+<section class="hero-panel mt-4 mt-lg-5">
+    <div class="hero-copy">
+        <span class="eyebrow">New season workspace hardware</span>
+        <h1>Precision gear for modern teams and studios</h1>
+        <p>Browse curated monitors, mechanical keyboards, and studio audio with real-time inventory availability and scheduled delivery tracking.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-primary btn-lg" asp-controller="Products" asp-action="Index">Browse catalog <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline-secondary btn-lg" asp-controller="Orders" asp-action="Index">Track an order</a>
+        </div>
+    </div>
+    <div class="hero-image" role="img" aria-label="Modern desk with monitor, keyboard, and headphones"></div>
+</section>
+
+<section class="section-block">
+    <div class="section-heading">
+        <div><span class="eyebrow">Find the right setup</span><h2>Shop by category</h2></div>
+        <a asp-controller="Products" asp-action="Index">View all categories <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="row g-3">
+        @foreach (var category in Model.Categories)
+        {
+            <div class="col-12 col-sm-6 col-xl-3">
+                <a class="category-card" asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id">
+                    <span class="category-symbol" aria-hidden="true">@category.Name.Substring(0, 1)</span>
+                    <span><strong>@category.Name</strong><small>Explore the collection</small></span>
+                    <span class="ms-auto text-primary" aria-hidden="true">↗</span>
+                </a>
+            </div>
+        }
+        @if (Model.Categories.Count == 0)
+        {
+            <div class="col-12"><p class="text-muted">Categories appear after the API database is ready.</p></div>
+        }
+    </div>
+</section>
+
+<section class="section-block mb-5">
+    <div class="section-heading">
+        <div><span class="eyebrow">A few team favorites</span><h2>Featured products</h2></div>
+        <a asp-controller="Products" asp-action="Index">Explore the full catalog <span aria-hidden="true">→</span></a>
+    </div>
+    @if (Model.Products.Count == 0)
+    {
+        <div class="empty-state">
+            @if (ViewBag.ApiMessage is string)
+            {
+                <h3>Catalog data is unavailable</h3>
+                <p>Resolve the API or database message above, then reload this page.</p>
+            }
+            else
+            {
+                <h3>No products are available yet</h3>
+                <p>The catalog is connected but currently has no active products.</p>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+            @foreach (var product in Model.Products)
+            {
+                <div class="col">@await Html.PartialAsync("_ProductCard", product)</div>
+            }
+        </div>
+    }
+</section>
